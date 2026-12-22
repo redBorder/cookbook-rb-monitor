@@ -214,6 +214,14 @@ module Rbmonitor
       monitors
     end
 
+    # Sensors send their metrics to the manager http2k. Managers and proxies write to their own kafka.
+    def http2k_output?
+      return false unless node['redborder']['sensor_id'].to_i > 0
+      return true if [true, 'true', 1, '1'].include?(node['redborder']['cloud'])
+
+      !node.role?('manager') && !node.role?('proxy-sensor')
+    end
+
     def update_config(resource)
       # Conf section
       kafka_topic = resource['kafka_topic']
@@ -240,12 +248,7 @@ module Rbmonitor
         'sleep_worker': 5,
       }
 
-      if (node['redborder']['cloud'] &&
-          (node['redborder']['cloud'] == 1 ||
-           node['redborder']['cloud'] == '1' ||
-           node['redborder']['cloud'] == true ||
-           node['redborder']['cloud'] == 'true')) &&
-         node['redborder']['sensor_id'] && node['redborder']['sensor_id'].to_i > 0
+      if http2k_output?
         node.run_state['rbmonitor']['config']['conf'].merge!(
           'http_endpoint': "https://http2k.#{node['redborder']['cdomain']}/rbdata/#{node['redborder']['sensor_uuid']}/rb_monitor",
           'http_max_total_connections': 10,
@@ -254,7 +257,7 @@ module Rbmonitor
           'http_verbose': 0,
           'rb_http_max_messages': 1024,
           'rb_http_flush_timer': 1,
-          'http_insecure': true,
+          'http_insecure': ![false, 'false'].include?(node.dig('redborder', 'http2k', 'insecure')),
           'rb_http_mode': 'normal'
         )
       else
