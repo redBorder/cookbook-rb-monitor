@@ -159,7 +159,7 @@ module Rbmonitor
 
         enabled_services.each_key do |service|
           serv = service.gsub('-', '_')
-          memory_monitors.push({ 'name': "memory_total_#{serv}", 'unit': 'kB', 'integer': 1, 'send': 0, 'system': "sudo /usr/lib/redborder/bin/rb_mem.sh -n #{service} 2>/dev/null" })
+          memory_monitors.push({ 'name': "memory_total_#{serv}", 'unit': 'kB', 'integer': 1, 'send': 0, 'system': "/usr/lib/redborder/bin/rb_mem.sh -n #{service} 2>/dev/null" })
           memory_monitors.push({ 'name': "memory_#{serv}", 'op': "100 * (memory_total_#{serv}) / memory_total", 'unit': '%' })
           node.run_state['rbmonitor']['count'] += 2
         end
