@@ -1,6 +1,11 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.2.2
+
+  - Miguel Negrón
+    - [9f1ec16] Use the kafka log.dir in the kafka_disk_cached_pages monitor (#79)
+
 ## 1.2.1
 
   - David Vanhoucke
