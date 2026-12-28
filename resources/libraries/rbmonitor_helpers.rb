@@ -260,6 +260,9 @@ module Rbmonitor
           'http_insecure': ![false, 'false'].include?(node.dig('redborder', 'http2k', 'insecure')),
           'rb_http_mode': 'normal'
         )
+        # The cookbook rb-common installs the CA of the manager
+        manager_ca = '/etc/redborder/manager-ca.crt'
+        node.run_state['rbmonitor']['config']['conf']['http_ca_file'] = manager_ca if ::File.exist?(manager_ca)
       else
         node.run_state['rbmonitor']['config']['conf'].merge!(
          'kafka_broker': 'kafka.service',
