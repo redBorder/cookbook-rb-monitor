@@ -257,7 +257,9 @@ module Rbmonitor
           'http_verbose': 0,
           'rb_http_max_messages': 1024,
           'rb_http_flush_timer': 1,
-          'http_insecure': ![false, 'false'].include?(node.dig('redborder', 'http2k', 'insecure')),
+          # The cookbook rb-common creates the file when the certificate of http2k is valid
+          'http_insecure': ![false, 'false'].include?(node.dig('redborder', 'http2k', 'insecure')) &&
+                           !::File.exist?("/etc/redborder/manager-tls/http2k.#{node['redborder']['cdomain']}"),
           'rb_http_mode': 'normal'
         )
         # The cookbook rb-common installs the CA of the manager
