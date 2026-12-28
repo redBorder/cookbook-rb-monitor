@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.2.4
+
+  - Miguel Negrón
+    - [9aa2882] Merge pull request #78 from redBorder/bugfix/#27467_service_memory_monitor
+  - nilsver
+    - [60c80e6] Run rb_mem.sh without sudo in the memory monitors
+
 ## 1.2.3
 
   - Miguel Negrón
