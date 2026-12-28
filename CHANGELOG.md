@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.2.3
+
+  - Miguel Negrón
+    - [462ed52] Merge pull request #80 from redBorder/feature/sbom
+  - manegron
+    - [462ed52] Generate the SBOM and the vulnerability report of each release
+
 ## 1.2.2
 
   - Miguel Negrón
