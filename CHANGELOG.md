@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.4.1
+
+  - Miguel Negrón
+    - [c8b8930] Merge pull request #83 from redBorder/bugfix/#27929_root_monitors
+  - manegron
+    - [b48a0a1] Read the monitors that need root from rb-root-monitors
+
 ## 1.4.0
 
   - Miguel Negrón
