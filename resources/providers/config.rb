@@ -114,6 +114,12 @@ action :add do
       action Object.new.extend(Rbmonitor::Helpers).keepalived_vips.any? ? [:enable, :start] : [:stop, :disable]
       only_if { ::File.exist?('/usr/lib/systemd/system/rb-keepalived-status.timer') }
     end
+    # rb-root-monitors.timer (redborder-manager) reads, as root, the IPMI sensors and the
+    # page cache hits: redborder-monitor cannot use sudo (NoNewPrivileges)
+    service 'rb-root-monitors.timer' do
+      action Object.new.extend(Rbmonitor::Helpers).root_monitors?(node) ? [:enable, :start] : [:stop, :disable]
+      only_if { ::File.exist?('/usr/lib/systemd/system/rb-root-monitors.timer') }
+    end
     Chef::Log.info('cookbook redborder-monitor has been processed.')
   rescue => e
     Chef::Log.error(e.message)
