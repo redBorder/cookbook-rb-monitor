@@ -101,6 +101,12 @@ action :add do
       supports status: true, restart: true, start: true, reload: true, enable: true
       action [:enable, :start]
     end
+    # rb-keepalived-status.timer (redborder-manager) reads, as root, the state of the VIPs
+    # for the keepalived monitors: redborder-monitor cannot use sudo (NoNewPrivileges)
+    service 'rb-keepalived-status.timer' do
+      action Object.new.extend(Rbmonitor::Helpers).keepalived_vips.any? ? [:enable, :start] : [:stop, :disable]
+      only_if { ::File.exist?('/usr/lib/systemd/system/rb-keepalived-status.timer') }
+    end
     Chef::Log.info('cookbook redborder-monitor has been processed.')
   rescue => e
     Chef::Log.error(e.message)
