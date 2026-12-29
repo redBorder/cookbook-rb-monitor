@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.3.0
+
+  - Miguel Negrón
+    - [9b78849] Merge pull request #81 from redBorder/improvement/#27927_keepalived_monitor
+  - manegron
+    - [c1eb0b7] Monitor the keepalived virtual IPs of the managers
+
 ## 1.2.4
 
   - Miguel Negrón
