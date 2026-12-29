@@ -1,6 +1,25 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.2.4
+
+  - Miguel Negrón
+    - [9aa2882] Merge pull request #78 from redBorder/bugfix/#27467_service_memory_monitor
+  - nilsver
+    - [60c80e6] Run rb_mem.sh without sudo in the memory monitors
+
+## 1.2.3
+
+  - Miguel Negrón
+    - [462ed52] Merge pull request #80 from redBorder/feature/sbom
+  - manegron
+    - [462ed52] Generate the SBOM and the vulnerability report of each release
+
+## 1.2.2
+
+  - Miguel Negrón
+    - [9f1ec16] Use the kafka log.dir in the kafka_disk_cached_pages monitor (#79)
+
 ## 1.2.1
 
   - David Vanhoucke

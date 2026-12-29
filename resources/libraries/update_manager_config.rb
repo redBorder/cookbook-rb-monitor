@@ -135,8 +135,11 @@ module Rbmonitor
       # Kafka monitors
       kafka_monitors = []
       begin
-        if node.default['redborder']['services']['kafka'] == true && File.exist?('/tmp/kafka')
-          kafka_monitors.push({ 'name': 'kafka_disk_cached_pages', 'system': "find /tmp/kafka/ \\( -size +1 -a -! -type d \\) -exec /usr/local/bin/pcstat -terse {} \\+ | awk -F',' '{s+=$5;c+=$6}END{print c/s*100}'", 'unit': '%' })
+        # log.dir of server.properties (/var/lib/kafka, /tmp/kafka before)
+        kafka_datadir = File.exist?('/etc/kafka/server.properties') && File.read('/etc/kafka/server.properties')[/^\s*log\.dirs?\s*=\s*([^,\s]+)/, 1]
+        kafka_datadir = (kafka_datadir || '/var/lib/kafka').chomp('/')
+        if node.default['redborder']['services']['kafka'] == true && File.exist?(kafka_datadir)
+          kafka_monitors.push({ 'name': 'kafka_disk_cached_pages', 'system': "find #{kafka_datadir}/ \\( -size +1 -a -! -type d \\) -exec /usr/local/bin/pcstat -terse {} \\+ | awk -F',' '{s+=$5;c+=$6}END{print c/s*100}'", 'unit': '%' })
           kafka_monitors.push({ 'name': 'cache_hits', 'system': "sudo /usr/share/bcc/tools/cachestat 1 1 | awk 'NR==2 {sub(/%/, \"\"); print $4}'", 'unit': '%' })
           node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
         end
@@ -159,7 +162,7 @@ module Rbmonitor
 
         enabled_services.each_key do |service|
           serv = service.gsub('-', '_')
-          memory_monitors.push({ 'name': "memory_total_#{serv}", 'unit': 'kB', 'integer': 1, 'send': 0, 'system': "sudo /usr/lib/redborder/bin/rb_mem.sh -n #{service} 2>/dev/null" })
+          memory_monitors.push({ 'name': "memory_total_#{serv}", 'unit': 'kB', 'integer': 1, 'send': 0, 'system': "/usr/lib/redborder/bin/rb_mem.sh -n #{service} 2>/dev/null" })
           memory_monitors.push({ 'name': "memory_#{serv}", 'op': "100 * (memory_total_#{serv}) / memory_total", 'unit': '%' })
           node.run_state['rbmonitor']['count'] += 2
         end
