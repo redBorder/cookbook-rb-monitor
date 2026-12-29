@@ -64,6 +64,7 @@ action :add do
     resource['hostip'] = hostip
     resource['community'] = community
     resource['log_level'] = log_level
+    resource['ipc_address'] = new_resource.ipc_address
     resource['device_nodes'] = device_nodes
     resource['snmp_nodes'] = snmp_nodes
     resource['redfish_nodes'] = redfish_nodes
@@ -84,6 +85,15 @@ action :add do
     resource['proxy_nodes'] = proxy_nodes
     resource['cluster'] = cluster
 
+    # redborder-monitor keeps its status socket on a reload (it compares the new
+    # address with the config it has just replaced): a new address needs a restart
+    current_ipc = begin
+      ::File.read("#{config_dir}/config.json")[/"ipc_socket_path"\s*:\s*"([^"]*)"/, 1]
+    rescue StandardError
+      nil
+    end
+    ipc_changed = current_ipc.to_s != resource['ipc_address'].to_s
+
     template "#{config_dir}/config.json" do
       source 'config.json.erb'
       owner 'root'
@@ -93,7 +103,7 @@ action :add do
       retries 2
       variables(resource: resource)
       helpers Rbmonitor::Helpers
-      notifies :reload, 'service[redborder-monitor]', :delayed
+      notifies(ipc_changed ? :restart : :reload, 'service[redborder-monitor]', :delayed)
     end
 
     service 'redborder-monitor' do
