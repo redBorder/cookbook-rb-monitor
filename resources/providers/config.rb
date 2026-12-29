@@ -87,11 +87,8 @@ action :add do
 
     # redborder-monitor keeps its status socket on a reload (it compares the new
     # address with the config it has just replaced): a new address needs a restart
-    current_ipc = begin
-      ::File.read("#{config_dir}/config.json")[/"ipc_socket_path"\s*:\s*"([^"]*)"/, 1]
-    rescue StandardError
-      nil
-    end
+    config_file = "#{config_dir}/config.json"
+    current_ipc = ::File.exist?(config_file) ? ::File.read(config_file)[/"ipc_socket_path"\s*:\s*"([^"]*)"/, 1] : nil
     ipc_changed = current_ipc.to_s != resource['ipc_address'].to_s
 
     template "#{config_dir}/config.json" do
