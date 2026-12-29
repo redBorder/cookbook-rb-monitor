@@ -1,6 +1,14 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.4.0
+
+  - Miguel Negrón
+    - [7418db1] Merge pull request #82 from redBorder/improvement/#27940_monitor_status_tcp
+  - manegron
+    - [d7ecc0f] Fix the alignment that cookstyle reports
+    - [892e966] Let redborder-monitor answer its status on TCP
+
 ## 1.3.0
 
   - Miguel Negrón

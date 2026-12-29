@@ -240,6 +240,12 @@ module Rbmonitor
         'sleep_worker': 5,
       }
 
+      # Status (errors per sensor) for Monitor of the webui. Only the counters that
+      # redborder-monitor already keeps: a query costs a pass over the sensors
+      if resource['ipc_address'] && !resource['ipc_address'].empty?
+        node.run_state['rbmonitor']['config']['conf']['ipc_socket_path'] = resource['ipc_address']
+      end
+
       if (node['redborder']['cloud'] &&
           (node['redborder']['cloud'] == 1 ||
            node['redborder']['cloud'] == '1' ||
