@@ -4,6 +4,33 @@ module Rbmonitor
     KEEPALIVED_METRICS = { 'state' => 'state', 'transition' => 'epoch', 'priority' => 'priority', 'vip' => 'bool',
                            'redirect' => 'bool', 'redirect_permanent' => 'bool', 'selinux' => 'bool' }.freeze
 
+    # Monitors that need root (IPMI, page cache): rb-root-monitors.timer (redborder-manager)
+    # reads them as root, redborder-monitor cannot use sudo (NoNewPrivileges, PrivateDevices)
+    ROOT_MONITORS = '/usr/lib/redborder/bin/rb_root_monitors.sh'.freeze
+
+    def ipmi_device?
+      ::File.exist?('/dev/ipmi0') || ::File.exist?('/dev/ipmi/0') || ::File.exist?('/dev/ipmidev/0')
+    end
+
+    # log.dir of server.properties (/var/lib/kafka, /tmp/kafka before)
+    def kafka_datadir
+      dir = ::File.exist?('/etc/kafka/server.properties') && ::File.read('/etc/kafka/server.properties')[/^\s*log\.dirs?\s*=\s*([^,\s]+)/, 1]
+      (dir || '/var/lib/kafka').chomp('/')
+    end
+
+    def kafka_monitors?(node)
+      node['redborder']['services']['kafka'] == true && ::File.exist?(kafka_datadir)
+    end
+
+    # rb-root-monitors.timer has something to read in this node
+    def root_monitors?(node)
+      ipmi_device? || kafka_monitors?(node)
+    end
+
+    def root_monitor(name)
+      "#{ROOT_MONITORS} -m #{name} 2>/dev/null"
+    end
+
     # VIPs of the vrrp_instances of keepalived in this node
     def keepalived_vips(conf = '/etc/keepalived/keepalived.conf')
       return [] unless ::File.exist?(conf)
@@ -138,24 +165,24 @@ module Rbmonitor
       ipmi_monitors = []
 
       begin
-        if File.exist?('/dev/ipmi0') || File.exist?('/dev/ipmi/0') || File.exist?('/dev/ipmidev/0')
+        if ipmi_device?
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('system_temp')
-            ipmi_monitors.push({ 'name': 'system_temp', 'system': "sudo /usr/lib/redborder/bin/rb_get_sensor.sh -t Temperature -s 'System Temp'", 'unit': 'celsius', 'integer': 1 })
+            ipmi_monitors.push({ 'name': 'system_temp', 'system': root_monitor('system_temp'), 'unit': 'celsius', 'integer': 1 })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
 
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('peripheral_temp')
-            ipmi_monitors.push({ 'name': 'peripheral_temp', 'system': "sudo /usr/lib/redborder/bin/rb_get_sensor.sh -t Temperature -s 'Peripheral[ Temp]*'", 'unit': 'celsius', 'integer': 1 })
+            ipmi_monitors.push({ 'name': 'peripheral_temp', 'system': root_monitor('peripheral_temp'), 'unit': 'celsius', 'integer': 1 })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
 
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('pch_temp')
-            ipmi_monitors.push({ 'name': 'pch_temp', 'system': "sudo /usr/lib/redborder/bin/rb_get_sensor.sh -t Temperature -s 'PCH Temp'", 'unit': 'celsius', 'integer': 1 })
+            ipmi_monitors.push({ 'name': 'pch_temp', 'system': root_monitor('pch_temp'), 'unit': 'celsius', 'integer': 1 })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
 
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('fan')
-            ipmi_monitors.push({ 'name': 'fan', 'system': "sudo /usr/lib/redborder/bin/rb_get_sensor.sh -t Fan -a -s 'FAN[ ]*'", 'unit': 'rpm', 'name_split_suffix': '_per_instance', 'split': ';', 'split_op': 'mean', 'instance_prefix': 'fan-', 'integer': 1 })
+            ipmi_monitors.push({ 'name': 'fan', 'system': root_monitor('fan'), 'unit': 'rpm', 'name_split_suffix': '_per_instance', 'split': ';', 'split_op': 'mean', 'instance_prefix': 'fan-', 'integer': 1 })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
         end
@@ -166,12 +193,9 @@ module Rbmonitor
       # Kafka monitors
       kafka_monitors = []
       begin
-        # log.dir of server.properties (/var/lib/kafka, /tmp/kafka before)
-        kafka_datadir = File.exist?('/etc/kafka/server.properties') && File.read('/etc/kafka/server.properties')[/^\s*log\.dirs?\s*=\s*([^,\s]+)/, 1]
-        kafka_datadir = (kafka_datadir || '/var/lib/kafka').chomp('/')
-        if node.default['redborder']['services']['kafka'] == true && File.exist?(kafka_datadir)
+        if kafka_monitors?(node)
           kafka_monitors.push({ 'name': 'kafka_disk_cached_pages', 'system': "find #{kafka_datadir}/ \\( -size +1 -a -! -type d \\) -exec /usr/local/bin/pcstat -terse {} \\+ | awk -F',' '{s+=$5;c+=$6}END{print c/s*100}'", 'unit': '%' })
-          kafka_monitors.push({ 'name': 'cache_hits', 'system': "sudo /usr/share/bcc/tools/cachestat 1 1 | awk 'NR==2 {sub(/%/, \"\"); print $4}'", 'unit': '%' })
+          kafka_monitors.push({ 'name': 'cache_hits', 'system': root_monitor('cache_hits'), 'unit': '%' })
           node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
         end
       rescue
