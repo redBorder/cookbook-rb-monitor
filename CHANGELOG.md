@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.5.3
+
+  - Miguel Negrón
+    - [566de75] Merge pull request #92 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [908f336] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 1.5.2
 
   - Miguel Negrón
