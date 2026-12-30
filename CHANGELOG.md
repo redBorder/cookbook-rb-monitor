@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.5.2
+
+  - Miguel Negrón
+    - [28e0a79] Merge pull request #91 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [a4f4abb] Update the pinned actions to their Node 24 versions
+
 ## 1.5.1
 
   - Miguel Negrón
