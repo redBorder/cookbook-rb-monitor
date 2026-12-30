@@ -15,11 +15,13 @@ module Rbmonitor
             'sensor_ip' => next_manager_ip,
             'community' => resource['community'],
             'snmp_version' => '2c',
+            # ping plugin of redborder-monitor (unprivileged ICMP socket): fping cannot run in
+            # its sandbox (file capability cap_net_raw with an empty CapabilityBoundingSet)
             'monitors' => [
-              { 'name': 'latency',
-               'system': "nice -n 19 fping -q -s #{next_manager}.node 2>&1| grep 'avg round trip time'|awk '{print $1}'", 'unit': 'ms' },
-              { 'name': 'pkts_lost',
-               'system': "nice -n 19 fping -p 1 -c 10 #{next_manager}.node 2>&1 | tail -n 1 | awk '{print $5}' | sed 's/%.*$//' | tr '/' ' ' | awk '{print $3}'", 'unit': '%' },
+              { 'name': 'latency', 'plugin': 'ping',
+                'params': { 'host': "#{next_manager}.node", 'metric': 'latency', 'count': 3, 'interval_ms': 100 }, 'unit': 'ms' },
+              { 'name': 'pkts_lost', 'plugin': 'ping',
+                'params': { 'host': "#{next_manager}.node", 'metric': 'packet_loss', 'count': 10, 'interval_ms': 20 }, 'unit': '%' },
               { 'name': 'pkts_percent_rcv', 'op': '100 - pkts_lost', 'unit': '%' },
             ],
           }

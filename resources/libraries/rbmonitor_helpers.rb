@@ -234,6 +234,7 @@ module Rbmonitor
       update_cluster_config(resource)
       update_service_config(resource)
       update_manager_config(resource)
+      update_ips_config(resource)
       update_sensors(resource)
 
       node.run_state['rbmonitor']['config']['conf'] = {
@@ -247,6 +248,12 @@ module Rbmonitor
         'sleep_main': 50,
         'sleep_worker': 5,
       }
+
+      # Status (errors per sensor) for Monitor of the webui. Only the counters that
+      # redborder-monitor already keeps: a query costs a pass over the sensors
+      if resource['ipc_address'] && !resource['ipc_address'].empty?
+        node.run_state['rbmonitor']['config']['conf']['ipc_socket_path'] = resource['ipc_address']
+      end
 
       if http2k_output?
         node.run_state['rbmonitor']['config']['conf'].merge!(

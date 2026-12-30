@@ -1,6 +1,42 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.5.0
+
+  - Miguel Negrón
+    - [c7a0398] Merge pull request #85 from redBorder/feature/#27968_ips_snort_monitors
+  - manegron
+    - [10d4b12] Add the snort monitors of each IPS group
+
+## 1.4.2
+
+  - Miguel Negrón
+    - [8031c0b] Merge pull request #84 from redBorder/bugfix/#27961_cluster_ping_plugin
+  - manegron
+    - [6c1522b] Ping the other manager with the ping plugin
+
+## 1.4.1
+
+  - Miguel Negrón
+    - [c8b8930] Merge pull request #83 from redBorder/bugfix/#27929_root_monitors
+  - manegron
+    - [b48a0a1] Read the monitors that need root from rb-root-monitors
+
+## 1.4.0
+
+  - Miguel Negrón
+    - [7418db1] Merge pull request #82 from redBorder/improvement/#27940_monitor_status_tcp
+  - manegron
+    - [d7ecc0f] Fix the alignment that cookstyle reports
+    - [892e966] Let redborder-monitor answer its status on TCP
+
+## 1.3.0
+
+  - Miguel Negrón
+    - [9b78849] Merge pull request #81 from redBorder/improvement/#27927_keepalived_monitor
+  - manegron
+    - [c1eb0b7] Monitor the keepalived virtual IPs of the managers
+
 ## 1.2.4
 
   - Miguel Negrón
