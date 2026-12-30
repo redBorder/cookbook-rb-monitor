@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.5.1
+
+  - Miguel Negrón
+    - [222ecda] Merge pull request #86 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [579b86a] Pin the CI tools and restrict the workflow token
+
 ## 1.5.0
 
   - Miguel Negrón
