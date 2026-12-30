@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.4.2
+
+  - Miguel Negrón
+    - [8031c0b] Merge pull request #84 from redBorder/bugfix/#27961_cluster_ping_plugin
+  - manegron
+    - [6c1522b] Ping the other manager with the ping plugin
+
 ## 1.4.1
 
   - Miguel Negrón
