@@ -226,6 +226,7 @@ module Rbmonitor
       update_cluster_config(resource)
       update_service_config(resource)
       update_manager_config(resource)
+      update_ips_config(resource)
       update_sensors(resource)
 
       node.run_state['rbmonitor']['config']['conf'] = {
