@@ -1,6 +1,13 @@
 cookbook-rb-monitor CHANGELOG
 ===============
 
+## 1.5.0
+
+  - Miguel Negrón
+    - [c7a0398] Merge pull request #85 from redBorder/feature/#27968_ips_snort_monitors
+  - manegron
+    - [10d4b12] Add the snort monitors of each IPS group
+
 ## 1.4.2
 
   - Miguel Negrón
