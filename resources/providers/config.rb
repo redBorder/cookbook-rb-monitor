@@ -1,13 +1,15 @@
 # Cookbook:: rbmonitor
 # Provider:: config
 
+include Rbmonitor::Helpers
+
 action :add do
   begin
     config_dir = new_resource.config_dir
     kafka_topic = new_resource.kafka_topic
     hostname = new_resource.name
     hostip = new_resource.hostip
-    community = new_resource.community
+    secrets = snmp_secrets
     log_level = new_resource.log_level
 
     # TODO: this should be pass as resource
@@ -62,7 +64,8 @@ action :add do
     resource['kafka_topic'] = kafka_topic
     resource['hostname'] = hostname
     resource['hostip'] = hostip
-    resource['community'] = community
+    resource['config_dir'] = config_dir
+    resource['snmp_secrets'] = secrets
     resource['log_level'] = log_level
     resource['ipc_address'] = new_resource.ipc_address
     resource['device_nodes'] = device_nodes
@@ -91,12 +94,24 @@ action :add do
     current_ipc = ::File.exist?(config_file) ? ::File.read(config_file)[/"ipc_socket_path"\s*:\s*"([^"]*)"/, 1] : nil
     ipc_changed = current_ipc.to_s != resource['ipc_address'].to_s
 
+    template "#{config_dir}/snmp.conf" do
+      source 'snmp.conf.erb'
+      owner 'root'
+      group user
+      cookbook 'rbmonitor'
+      mode '0640'
+      retries 2
+      sensitive true
+      variables(secrets: secrets)
+    end
+
     template "#{config_dir}/config.json" do
       source 'config.json.erb'
       owner 'root'
-      group 'root'
+      group user
       cookbook 'rbmonitor'
-      mode '0644'
+      mode '0640'
+      sensitive true
       retries 2
       variables(resource: resource)
       helpers Rbmonitor::Helpers

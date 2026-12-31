@@ -13,8 +13,6 @@ module Rbmonitor
             'timeout' => 5,
             'sensor_name' => next_manager,
             'sensor_ip' => next_manager_ip,
-            'community' => resource['community'],
-            'snmp_version' => '2c',
             # ping plugin of redborder-monitor (unprivileged ICMP socket): fping cannot run in
             # its sandbox (file capability cap_net_raw with an empty CapabilityBoundingSet)
             'monitors' => [

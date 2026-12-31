@@ -30,8 +30,6 @@ module Rbmonitor
             'timeout': 5,
             'sensor_name': 'druid-overlord',
             'sensor_ip': resource['hostip'],
-            'community': resource['community'],
-            'snmp_version': '2c',
             'monitors': [
               { 'name': 'pending_tasks', 'system': '/usr/lib/redborder/bin/rb_get_tasks.sh -pn 2>/dev/null', 'unit': 'tasks', 'integer': 1 },
               { 'name': 'running_capacity', 'system': '/usr/lib/redborder/bin/rb_get_tasks.sh -on 2>/dev/null', 'unit': 'tasks', 'integer': 1 },
@@ -52,8 +50,6 @@ module Rbmonitor
             'timeout': 5,
             'sensor_name': 'druid-coordinator',
             'sensor_ip': resource['hostip'],
-            'community': resource['community'],
-            'snmp_version': '2c',
             'monitors': [
               { 'name': 'hot_tier_capacity', 'system': '/usr/lib/redborder/bin/rb_get_tiers.sh -t hot 2>/dev/null', 'unit': '%', 'integer': 1 },
               { 'name': 'default_tier_capacity', 'system': '/usr/lib/redborder/bin/rb_get_tiers.sh -t _default_tier 2>/dev/null', 'unit': '%', 'integer' => 1 },
