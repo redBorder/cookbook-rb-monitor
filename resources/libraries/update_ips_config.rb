@@ -33,7 +33,7 @@ module Rbmonitor
 
     # One sensor per snort group, named and enriched as its IPS_GROUP sensor of the webui, so its
     # data go to that sensor. The stats files are readable without root.
-    def update_ips_config(resource)
+    def update_ips_config(_resource)
       snort_groups_with_stats.each do |group|
         monitors = SNORT_GROUP_MONITORS.map do |name, param, unit, op|
           { 'name': name, 'system': "#{PERFMONITOR_STATS} -g #{group['id']} -d 120 -p '#{param}' 2>/dev/null",
@@ -43,8 +43,6 @@ module Rbmonitor
           'timeout' => 10,
           'sensor_name' => group['name'],
           'sensor_ip' => '127.0.0.1',
-          'community' => resource['community'],
-          'snmp_version' => '2c',
           'enrichment' => { 'sensor_uuid' => group['uuid'] },
           'monitors' => monitors
         )

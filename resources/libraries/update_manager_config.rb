@@ -122,7 +122,7 @@ module Rbmonitor
         end
 
         if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('disk_load')
-          snmp_monitors.push({ 'name': 'disk_load', 'system': "snmptable -v 2c -c redBorder 127.0.0.1 diskIOTable|grep ' dm-0 ' | awk '{print $7}'", 'unit': '%' })
+          snmp_monitors.push({ 'name': 'disk_load', 'system': disk_load_command(resource, 'dm-0'), 'unit': '%' })
           node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
         end
 
@@ -133,7 +133,7 @@ module Rbmonitor
           end
 
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('disk_aggregated_load')
-            snmp_monitors.push({ 'name': 'disk_aggregated_load', 'system': "snmptable -v 2c -c redBorder 127.0.0.1 diskIOTable|grep ' dm-1 ' | awk '{print $7}'", 'unit': '%' })
+            snmp_monitors.push({ 'name': 'disk_aggregated_load', 'system': disk_load_command(resource, 'dm-1'), 'unit': '%' })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
         end
@@ -147,7 +147,7 @@ module Rbmonitor
           end
 
           if !monitor_dg['monitors'] || monitor_dg['monitors'].include?('disk_raw_load')
-            snmp_monitors.push({ 'name': 'disk_raw_load', 'system': "snmptable -v 2c -c redBorder 127.0.0.1 diskIOTable|grep ' dm-2 ' | awk '{print $7}'", 'unit': '%' })
+            snmp_monitors.push({ 'name': 'disk_raw_load', 'system': disk_load_command(resource, 'dm-2'), 'unit': '%' })
             node.run_state['rbmonitor']['count'] = node.run_state['rbmonitor']['count'] + 1
           end
         end
@@ -253,10 +253,8 @@ module Rbmonitor
         'timeout' => 5,
         'sensor_name' => node['rbname'] || resource['hostname'],
         'sensor_ip' => resource['hostip'],
-        'community' => resource['community'],
-        'snmp_version' => '2c',
         'monitors' => manager_monitors,
-      }
+      }.merge(local_snmp_params(resource))
 
       # Finally, add manager sensor to sensors array in config
       node.run_state['rbmonitor']['config']['sensors'].push(manager_sensor)
