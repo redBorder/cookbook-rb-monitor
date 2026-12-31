@@ -3,9 +3,10 @@ module Rbmonitor
     # Credentials generated per installation by redborder-manager, the same that the snmp
     # cookbook configures in snmpd. Empty if they cannot be read, there are no defaults.
     def snmp_secrets
-      data_bag_item('rBglobal', 'snmp').to_hash
+      # Not data_bag_item: it logs errors on the nodes that cannot read them
+      Chef::EncryptedDataBagItem.load('passwords', 'snmp').to_hash # cookstyle:disable Chef/Modernize/DatabagHelpers
     rescue StandardError => e
-      Chef::Log.error("SNMP credentials not read from rBglobal/snmp: #{e.message}")
+      Chef::Log.warn("SNMP credentials not read from passwords/snmp: #{e.message}")
       {}
     end
 
